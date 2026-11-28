@@ -15,40 +15,39 @@ export default async function Home() {
   const { scansToday, scansTotal, waitlistCount } = await getStats();
   return (
     <main className={styles.landing}>
-      <header className={styles.header}>
-        <a className={styles.brand} href="/"><span aria-hidden="true">↗</span> Preflight</a>
-        <nav aria-label="Main navigation">
-          <a href="#checks">What we check</a>
-          <a href="#pricing">Pricing</a>
-          <a href="/competitive">Compare competitors</a>
-          <a className={styles.outline} href="#scan">Run a scan ↗</a>
-        </nav>
-      </header>
+      <div className={styles.masthead}>
+        <header className={styles.header}>
+          <a className={styles.brand} href="/"><span aria-hidden="true">↗</span> Preflight</a>
+          <nav aria-label="Main navigation">
+            <a href="#checks">What we check</a>
+            <a href="/competitive">Compare competitors</a>
+          </nav>
+          <a className={styles.pricingLink} href="#pricing">Pricing</a>
+        </header>
 
-      <section className={styles.hero}>
-        <div>
-          <p className={styles.eyebrow}>Website launch audit</p>
-          <h1>Give your launch a <em>clean runway.</em></h1>
-          <p className={styles.intro}>Check your website for accessibility, SEO, and social preview issues. Then get launch copy based on what’s actually on your page.</p>
-          <a className={styles.primary} href="#scan">Check my website <span aria-hidden="true">↗</span></a>
-          <p className={styles.note}>
-            {scansTotal === 0 ? "Be one of the first to check your site" : `${scansToday} sites checked today · ${scansTotal} total`}
-          </p>
-          <p className={styles.note}>Free to start · No account needed</p>
-        </div>
-        <div className={styles.preview}>
-          <div className={styles.previewHeader}><span>Launch readiness</span><span>Example report</span></div>
-          <div className={styles.score}><strong>86</strong><span>/ 100</span></div>
-          <div className={styles.meter} aria-hidden="true"><span /></div>
-          <ul>
-            <li><span>Accessibility</span><span>Needs attention</span></li>
-            <li><span>Search optimization</span><span>Checked</span></li>
-            <li><span>Social link preview</span><span>Checked</span></li>
-            <li><span>LinkedIn draft</span><span>Ready</span></li>
-          </ul>
-        </div>
-      </section>
+        <section className={styles.hero}>
+          <div className={styles.heroCopy}>
+            <h1>Launch day?<br/>Check your site first.</h1>
+            <p className={styles.intro}>Check your site for accessibility, SEO, and social preview issues. Get launch copy based on what’s actually on your page.</p>
+            <ScanForm />
+            <p className={styles.note}>
+              {scansTotal === 0 ? "Be one of the first to check your site" : `${scansToday} sites checked today · ${scansTotal} total`}
+            </p>
+          </div>
+          <div className={styles.heroArtwork} aria-hidden="true">
+            <div className={styles.phone}>
+              <div className={styles.phoneScreen}>
+                <div className={styles.phoneBar}>bloomstudio.example</div>
+                <p className={styles.phoneBrand}>BLOOM STUDIO</p>
+                <p className={styles.phoneHeadline}>Flowers for every occasion.</p>
+                <img src="/hero-hydrangeas.jpg" alt="" width={800} height={800} fetchPriority="high"/>
+              </div>
+            </div>
+          </div>
+        </section>
+      </div>
 
+      <div className={styles.content}>
       <section id="checks" className={styles.section}>
         <h2>See what’s ready for launch</h2>
         <div className={styles.features}>
@@ -56,11 +55,6 @@ export default async function Home() {
             <article key={title}><h3>{title}</h3><p>{description}</p></article>
           ))}
         </div>
-      </section>
-
-      <section id="scan" className={styles.scan}>
-        <div><h2>Run your preflight</h2><p>Enter a public website URL and choose a tone for your launch copy.</p></div>
-        <ScanForm />
       </section>
 
       <section id="pricing" className={styles.section}>
@@ -80,6 +74,7 @@ export default async function Home() {
       </section>
 
       <footer className={styles.footer}><span>Preflight</span><span>Test mode · No real payments</span></footer>
+      </div>
     </main>
   );
 }

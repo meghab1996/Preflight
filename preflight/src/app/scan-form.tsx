@@ -31,16 +31,21 @@ export function ScanForm() {
   }
 
   return (
-    <form onSubmit={submit} className={styles.form}>
-      <label htmlFor="url">Your product URL</label>
-      <input id="url" name="url" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} required placeholder="yourproduct.com" />
-      <label htmlFor="tone">Writing tone</label>
-      <select id="tone" name="tone" defaultValue="Friendly">
-        <option>Professional</option>
-        <option>Friendly</option>
-        <option>Bold</option>
-      </select>
-      <button className={styles.primary} disabled={busy}>Run preflight ↗</button>
+    <form onSubmit={submit} className={styles.heroForm} id="scan">
+      <label htmlFor="url" className="sr-only">Your product URL</label>
+      <div className={styles.searchField}>
+        <span className={styles.searchIcon} aria-hidden="true"/>
+        <input id="url" name="url" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} required placeholder="Enter your website URL"/>
+        <button type="submit" aria-label="Run preflight" disabled={busy}><span aria-hidden="true">→</span></button>
+      </div>
+      <div className={styles.tone}>
+        <label htmlFor="tone">Writing tone</label>
+        <select id="tone" name="tone" defaultValue="Friendly">
+          <option>Professional</option>
+          <option>Friendly</option>
+          <option>Bold</option>
+        </select>
+      </div>
       {busy && <p role="status">Scanning your site and preparing your report…</p>}
       {error && <p role="alert" className={styles.error}>{error}</p>}
     </form>
