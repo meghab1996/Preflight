@@ -7,7 +7,7 @@ const globalStore = globalThis as typeof globalThis & {
   preflightReportChecks?: Map<string, { active: boolean; until: number }>;
 };
 const memory = (globalStore.preflightReports ??= new Map<string, Report>());
-const redis = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
+export const redis = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
   ? new Redis({ url: process.env.UPSTASH_REDIS_REST_URL, token: process.env.UPSTASH_REDIS_REST_TOKEN }) : null;
 export async function getReport(id: string): Promise<Report | null> {
   if (!redis) return memory.get(id) ?? null;

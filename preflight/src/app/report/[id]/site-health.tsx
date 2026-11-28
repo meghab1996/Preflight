@@ -1,6 +1,7 @@
 ﻿"use client";
 
 import { useState, type ReactNode } from "react";
+import MonitoringAlerts from "./monitoring-alerts";
 import type { SiteHealth } from "@/lib/health-types";
 
 const dateFormat = new Intl.DateTimeFormat("en", { dateStyle: "medium", timeZone: "UTC" });
@@ -19,7 +20,7 @@ function HealthCard({ title, status, icon, advice, children }: {
   );
 }
 
-export default function SiteHealthSection({ id, initialHealth }: { id: string; initialHealth?: SiteHealth }) {
+export default function SiteHealthSection({ id, initialHealth, paid }: { id: string; initialHealth?: SiteHealth; paid: boolean }) {
   const [health, setHealth] = useState(initialHealth);
   const [busy, setBusy] = useState(false);
   const [announcement, setAnnouncement] = useState("");
@@ -65,6 +66,7 @@ export default function SiteHealthSection({ id, initialHealth }: { id: string; i
           <HealthCards health={health}/>
         </>
       ) : <p className="mt-3 text-sm text-slate-300">{busy ? "Checking availability, timing, SSL, domain and hosting…" : "No health check has been run for this report."}</p>}
+      {paid && <MonitoringAlerts id={id}/>}
     </section>
   );
 }
