@@ -1,0 +1,12 @@
+import {NextResponse} from "next/server";
+import {getReport,saveReport} from "@/lib/store";
+import {writeFree} from "@/lib/ai";
+export async function POST(req:Request){
+ try{
+  const {id,description}=await req.json();
+  if(typeof description!=="string"||description.trim().length<10||description.length>1000)return NextResponse.json({error:"Please describe your product in at least 10 characters."},{status:400});
+  const report=await getReport(id);if(!report)return NextResponse.json({error:"Report not found."},{status:404});
+  report.productDescription=description.trim();report.linkedin=await writeFree(report.site,report.tone,report.productDescription);
+  await saveReport(report);return NextResponse.json({linkedin:report.linkedin});
+ }catch(e:any){return NextResponse.json({error:e.message||"Could not write your post."},{status:500});}
+}

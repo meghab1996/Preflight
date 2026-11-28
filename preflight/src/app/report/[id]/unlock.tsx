@@ -1,0 +1,3 @@
+"use client";
+import {useState} from "react";
+export default function ClientUnlock({id}:{id:string}){const [busy,setBusy]=useState(false);const [error,setError]=useState("");async function go(){setBusy(true);setError("");try{const r=await fetch("/api/checkout",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id})});const j=await r.json();if(!r.ok)throw new Error(j.error);window.location.href=j.url;}catch(e:any){setError(e.message||"Checkout failed.");setBusy(false);}}return <div><button onClick={go} disabled={busy} className="rounded-xl bg-cyan-300 px-6 py-3 font-bold text-slate-950 disabled:opacity-50">{busy?"Opening Mollie…":"Unlock full kit — €9"}</button>{error&&<p role="alert" className="mt-2 text-sm text-rose-300">{error}</p>}</div>}

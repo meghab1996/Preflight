@@ -1,0 +1,6 @@
+@import "tailwindcss";
+:root{color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:#0b1020;color:#f8fafc;font-family:Arial,Helvetica,sans-serif}
+a,button,input,select,textarea{font:inherit}
+:focus-visible{outline:3px solid #fbbf24;outline-offset:3px}

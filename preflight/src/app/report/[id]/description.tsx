@@ -1,0 +1,7 @@
+"use client";
+import {useState} from "react";
+export default function ProductDescription({id}:{id:string}){
+ const [description,setDescription]=useState("");const [busy,setBusy]=useState(false);const [error,setError]=useState("");
+ async function submit(){setBusy(true);setError("");try{const r=await fetch("/api/posts",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({id,description})});const j=await r.json();if(!r.ok)throw new Error(j.error);window.location.reload();}catch(e:any){setError(e.message||"Could not generate post.");setBusy(false);}}
+ return <div className="mt-6 rounded-xl border border-amber-400/40 bg-amber-950/20 p-5"><h2 className="font-bold">Help us understand your product</h2><p className="mt-1 text-sm text-slate-300">This page has very little readable text. Add one or two sentences so the launch post stays accurate.</p><label htmlFor="product-description" className="mt-4 block text-sm font-semibold">Describe your product in one sentence</label><textarea id="product-description" rows={3} maxLength={1000} value={description} onChange={e=>setDescription(e.target.value)} className="mt-2 w-full rounded-lg border border-slate-600 bg-slate-950 p-3" placeholder="We help…"/><button onClick={submit} disabled={busy||description.trim().length<10} className="mt-3 rounded-lg bg-cyan-300 px-4 py-2 font-bold text-slate-950 disabled:opacity-50">{busy?"Writing…":"Write my posts"}</button>{error&&<p role="alert" className="mt-2 text-sm text-rose-300">{error}</p>}</div>
+}
