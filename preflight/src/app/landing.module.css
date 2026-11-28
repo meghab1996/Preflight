@@ -16,8 +16,8 @@
   align-items: center;
   gap: .75rem;
 }
-.header { min-height: 5rem; border-bottom: 1px solid var(--line); }
-.header nav { display: flex; align-items: center; gap: clamp(.6rem, 2.5vw, 2rem); font-size: .875rem; }
+.header { min-height: 5rem; gap: .75rem; border-bottom: 1px solid var(--line); }
+.header nav { display: flex; flex-wrap: wrap; justify-content: flex-end; align-items: center; gap: clamp(.6rem, 2.5vw, 2rem); font-size: .875rem; }
 .brand { font-size: 1.2rem; font-weight: 800; white-space: nowrap; }
 .brand span { display: inline-grid; place-items: center; background: #cde995; width: 2rem; height: 2rem; border-radius: .5rem; margin-right: .25rem; }
 .outline { border: 1px solid var(--line); border-radius: .6rem; padding: .65rem .85rem; }

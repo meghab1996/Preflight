@@ -20,6 +20,7 @@ export default async function Home() {
         <nav aria-label="Main navigation">
           <a href="#checks">What we check</a>
           <a href="#pricing">Pricing</a>
+          <a href="/competitive">Compare competitors</a>
           <a className={styles.outline} href="#scan">Run a scan ↗</a>
         </nav>
       </header>

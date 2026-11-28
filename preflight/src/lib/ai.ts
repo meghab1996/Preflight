@@ -4,6 +4,7 @@ import { hasVisualCopy } from "./visuals";
 import type { Report, Tone, SiteData } from "./types";
 const client=()=>new OpenAI({apiKey:process.env.OPENAI_API_KEY});
 const model=()=>process.env.OPENAI_MODEL||"gpt-4o-mini";
+export { client as createOpenAIClient, model as openAIModel };
 const siteFacts=(s:SiteData,description?:string)=>JSON.stringify({url:s.url,title:s.title,description:s.description,ogTitle:s.ogTitle,ogDescription:s.ogDescription,h1:s.h1,h2s:s.h2s,visibleText:s.text,founderDescription:description||""});
 export async function writeFree(s:SiteData,tone:Tone,description?:string) {
   if (!process.env.OPENAI_API_KEY) return "Add OPENAI_API_KEY to generate a launch post. Your site scan is saved.";

@@ -50,12 +50,13 @@ export async function withinHealthTimeout<T>(ms: number, work: (signal: AbortSig
 }
 
 const redirects = new Set([301, 302, 303, 307, 308]);
-type HealthResponse = { status: number; headers: http.IncomingHttpHeaders; body?: string };
+type HealthResponse = { url: string; status: number; headers: http.IncomingHttpHeaders; body?: string };
 
-export async function readPublicHealthUrl(initial: URL, signal: AbortSignal, readBody = false): Promise<HealthResponse> {
+export async function readPublicHealthUrl(initial: URL, signal: AbortSignal, readBody = false, options?: { accept?: string; userAgent?: string; maxBytes?: number; beforeRequest?: (url: URL, signal: AbortSignal) => Promise<void> }): Promise<HealthResponse> {
   let current = initial;
   for (let hop = 0; hop <= 10; hop++) {
     const { url, address, servername } = await publicHealthTarget(current, signal);
+    await options?.beforeRequest?.(url, signal);
     const request = url.protocol === "https:" ? https.request : http.request;
     const response = await new Promise<HealthResponse>((resolve, reject) => {
       const req = request({
@@ -64,12 +65,12 @@ export async function readPublicHealthUrl(initial: URL, signal: AbortSignal, rea
         port: url.protocol === "https:" ? 443 : 80,
         path: url.pathname + url.search,
         method: "GET",
-        headers: { Host: url.host, "User-Agent": "PreflightHealth/1.0", Accept: readBody ? "application/rdap+json, application/json" : "*/*" },
+        headers: { Host: url.host, "User-Agent": options?.userAgent ?? "PreflightHealth/1.0", Accept: options?.accept ?? (readBody ? "application/rdap+json, application/json" : "*/*") },
         signal,
         agent: false,
       }, res => {
         const status = res.statusCode ?? 0;
-        const result = { status, headers: res.headers };
+        const result = { url: url.href, status, headers: res.headers };
         res.on("error", reject);
         if (!readBody || redirects.has(status) || status >= 400) {
           resolve(result);
@@ -81,7 +82,7 @@ export async function readPublicHealthUrl(initial: URL, signal: AbortSignal, rea
         let size = 0;
         res.on("data", (chunk: Buffer) => {
           size += chunk.length;
-          if (size > 1024 * 1024) res.destroy(new Error("Registry response is too large."));
+          if (size > (options?.maxBytes ?? 1024 * 1024)) res.destroy(new Error("Response is too large."));
           else chunks.push(chunk);
         });
         res.on("end", () => resolve({ ...result, body: Buffer.concat(chunks).toString("utf8") }));

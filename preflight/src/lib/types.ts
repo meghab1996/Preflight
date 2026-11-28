@@ -19,6 +19,8 @@ export type Report = {
   platformFixes?: PlatformFixes;
   screenshot?: string | null;
   visualInspection?: VisualInspection;
+  labMetrics?: Record<string, string>;
+  coreVitals?: Record<string, string>;
   scannedAt?: string;
   previousScannedAt?: string;
   previousScores?: Omit<Report["scores"], "bestPractices">;

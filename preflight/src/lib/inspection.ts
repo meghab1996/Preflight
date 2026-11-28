@@ -4,7 +4,7 @@ type CaptureImage = { data?: unknown; width?: unknown; height?: unknown };
 type Screenshot = { screenshot?: CaptureImage; nodes?: Record<string, Partial<IssueRect>> };
 type AuditRef = { id: string; weight?: number };
 type Audit = {
-  title?: string; description?: string; score?: number | null; scoreDisplayMode?: string;
+  title?: string; description?: string; score?: number | null; scoreDisplayMode?: string; displayValue?: string;
   details?: { items?: unknown[]; data?: unknown; width?: unknown; height?: unknown };
 };
 

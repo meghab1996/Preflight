@@ -13,7 +13,8 @@ export async function runPsi(url: string, mode: InspectionMode = "mobile") {
 
   const response = await fetch(endpoint, { signal: AbortSignal.timeout(50_000), cache: "no-store" });
   if (!response.ok) throw new Error(`PageSpeed Insights returned ${response.status}`);
-  const result: LighthouseResult | undefined = (await response.json()).lighthouseResult;
+  const payload = await response.json();
+  const result: LighthouseResult | undefined = payload.lighthouseResult;
   if (!result?.categories || !result.audits) throw new Error("PageSpeed Insights returned no audit results.");
 
   function score(category: string) {
@@ -36,6 +37,22 @@ export async function runPsi(url: string, mode: InspectionMode = "mobile") {
   return {
     screenshot: imageData(result.audits["final-screenshot"]?.details?.data),
     inspection: buildInspection(result),
+    labMetrics: Object.fromEntries([
+      "first-contentful-paint", "largest-contentful-paint", "total-blocking-time",
+      "speed-index", "unused-javascript", "unused-css-rules", "image-delivery-insight", "render-blocking-insight",
+    ].flatMap(id => {
+      const audit = result.audits[id];
+      return audit?.title && audit.displayValue ? [[audit.title, audit.displayValue]] : [];
+    })),
+    coreVitals: Object.fromEntries([
+      ["LCP", "LARGEST_CONTENTFUL_PAINT_MS"], ["INP", "INTERACTION_TO_NEXT_PAINT"],
+      ["CLS", "CUMULATIVE_LAYOUT_SHIFT_SCORE"],
+    ].flatMap(([name, key]) => {
+      const value: unknown = payload.loadingExperience?.metrics?.[key]?.percentile;
+      return typeof value === "number" && Number.isFinite(value)
+        ? [[name, name === "CLS" ? (value / 100).toFixed(2) : `${value} ms`]]
+        : [];
+    })),
     accessibility: score("accessibility"), seo: score("seo"), performance: score("performance"),
     bestPractices: score("best-practices"), audits,
   };
