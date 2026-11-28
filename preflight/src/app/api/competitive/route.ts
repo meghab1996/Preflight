@@ -1,3 +1,4 @@
+import { hasOpenAI } from "@/lib/openai-failover";
 ﻿import { competitiveUrl } from "@/lib/competitive-url";
 import { nanoid } from "nanoid";
 import { discoverCompetitors, interpretCompetition } from "@/lib/competitive-ai";
@@ -107,7 +108,7 @@ async function analyze(body: Record<string, unknown>) {
 export async function POST(request: Request) {
   const body = await request.json().catch(() => null);
   if (body?.action !== "discover" && body?.action !== "analyze") return error("Choose a valid comparison action.", 400);
-  if (!process.env.OPENAI_API_KEY) return error("Competitive Intelligence requires an OpenAI API key on the server.", 503);
+  if (!hasOpenAI()) return error("Competitive Intelligence requires an OpenAI API key on the server.", 503);
   if (process.env.VERCEL === "1" && !redis) return error("Comparison storage is unavailable.", 503);
   try {
     if (!await competitiveRateLimit(request)) {

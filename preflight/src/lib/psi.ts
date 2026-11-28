@@ -9,11 +9,21 @@ export async function runPsi(url: string, mode: InspectionMode = "mobile") {
   for (const category of ["ACCESSIBILITY", "SEO", "PERFORMANCE", "BEST_PRACTICES"]) {
     endpoint.searchParams.append("category", category);
   }
-  if (process.env.PSI_API_KEY) endpoint.searchParams.set("key", process.env.PSI_API_KEY);
+  const primary = process.env.PSI_API_KEY?.trim();
+  const backup = process.env.PSI_BACKUP_API_KEY?.trim();
+  const hasBackup = Boolean(backup && backup !== primary);
 
-  const response = await fetch(endpoint, { signal: AbortSignal.timeout(50_000), cache: "no-store" });
-  if (!response.ok) throw new Error(`PageSpeed Insights returned ${response.status}`);
-  const payload = await response.json();
+  async function request(key: string | undefined, timeout: number) {
+    if (key) endpoint.searchParams.set("key", key);
+    const response = await fetch(endpoint, { signal: AbortSignal.timeout(timeout), cache: "no-store" });
+    if (!response.ok) throw new Error(`PageSpeed Insights returned ${response.status}`);
+    return response.json();
+  }
+
+  const payload = await request(primary || backup, primary && hasBackup ? 35_000 : 50_000).catch(error => {
+    if (primary && hasBackup) return request(backup, 35_000);
+    throw error;
+  });
   const result: LighthouseResult | undefined = payload.lighthouseResult;
   if (!result?.categories || !result.audits) throw new Error("PageSpeed Insights returned no audit results.");
 

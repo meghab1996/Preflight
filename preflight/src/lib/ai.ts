@@ -1,14 +1,11 @@
 ﻿import { platformNames, type EditorPlatform, type PlatformFix } from "./platforms";
-import OpenAI from "openai";
+import { completeWithOpenAI, hasOpenAI } from "./openai-failover";
 import { hasVisualCopy } from "./visuals";
 import type { Report, Tone, SiteData } from "./types";
-const client=()=>new OpenAI({apiKey:process.env.OPENAI_API_KEY});
-const model=()=>process.env.OPENAI_MODEL||"gpt-4o-mini";
-export { client as createOpenAIClient, model as openAIModel };
 const siteFacts=(s:SiteData,description?:string)=>JSON.stringify({url:s.url,title:s.title,description:s.description,ogTitle:s.ogTitle,ogDescription:s.ogDescription,h1:s.h1,h2s:s.h2s,visibleText:s.text,founderDescription:description||""});
 export async function writeFree(s:SiteData,tone:Tone,description?:string) {
-  if (!process.env.OPENAI_API_KEY) return "Add OPENAI_API_KEY to generate a launch post. Your site scan is saved.";
-  const r=await client().chat.completions.create({model:model(),temperature:0.6,response_format:{type:"json_schema",json_schema:{name:"free_post",strict:true,schema:{type:"object",properties:{linkedin:{type:"string"}},required:["linkedin"],additionalProperties:false}}},messages:[
+  if (!hasOpenAI()) return "Add OPENAI_API_KEY to generate a launch post. Your site scan is saved.";
+  const r=await completeWithOpenAI({temperature:0.6,response_format:{type:"json_schema",json_schema:{name:"free_post",strict:true,schema:{type:"object",properties:{linkedin:{type:"string"}},required:["linkedin"],additionalProperties:false}}},messages:[
     {role:"system",content:`Write one natural LinkedIn launch post. Detect and use the language of the supplied site content; default to English. Tone: ${tone}. Use only supplied facts. Never invent features, metrics, customers or testimonials. No hype words. Maximum 2 emojis.`},
     {role:"user",content:siteFacts(s,description)}
   ]});
@@ -26,8 +23,7 @@ function validateFirstComment(value: unknown): string | undefined {
 
 export async function writeProductHuntFirstComment(report: Report) {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const response = await client().chat.completions.create({
-      model: model(),
+    const response = await completeWithOpenAI({
       response_format: {
         type: "json_schema",
         json_schema: {
@@ -69,8 +65,7 @@ export async function writeAccessibilityFixes(report: Pick<Report, "audits" | "s
   const audits = failedAudits(report);
   if (audits.length === 0) return [];
 
-  const response = await client().chat.completions.create({
-    model: model(),
+  const response = await completeWithOpenAI({
     response_format: {
       type: "json_schema",
       json_schema: {
@@ -101,8 +96,7 @@ const visualInstructions = "Write a visualHeadline of at most 40 characters, exa
 
 export async function writeVisualCopy(report: Report) {
   for (let attempt = 0; attempt < 2; attempt++) {
-    const response = await client().chat.completions.create({
-      model: model(),
+    const response = await completeWithOpenAI({
       response_format: {
         type: "json_schema",
         json_schema: {
@@ -125,7 +119,7 @@ export async function writeVisualCopy(report: Report) {
 }
 
 export async function writePaid(report:Report) {
-  if (!process.env.OPENAI_API_KEY) throw new Error("OPENAI_API_KEY is required to generate the full kit.");
+  if (!hasOpenAI()) throw new Error("OPENAI_API_KEY is required to generate the full kit.");
   const failed = failedAudits(report);
   const schema={type:"object",properties:{
     linkedin:{type:"string"},xThread:{type:"array",items:{type:"string"},minItems:3,maxItems:6},
@@ -136,7 +130,7 @@ export async function writePaid(report:Report) {
   const prompt=`Create a factual launch kit and fixes. Tone ${report.tone}. Use only site facts; no invented claims. Detect the language from the site content and use it; default to English. LinkedIn <=3000 chars; each X post <=280 chars; tagline <=60 chars; Product Hunt description <=260 chars; exactly five hooks. ${fixInstructions} ${firstCommentInstructions} For the first comment, use only the supplied site fields and disregard founderDescription. ${visualInstructions}`;
   let result:any;
   for(let attempt=0;attempt<2;attempt++){
-    const r=await client().chat.completions.create({model:model(),temperature:0.5,response_format:{type:"json_schema",json_schema:{name:"launch_kit",strict:true,schema}},messages:[{role:"system",content:prompt},{role:"user",content:JSON.stringify({site:siteFacts(report.site,report.productDescription),audits:failed})}]});
+    const r=await completeWithOpenAI({temperature:0.5,response_format:{type:"json_schema",json_schema:{name:"launch_kit",strict:true,schema}},messages:[{role:"system",content:prompt},{role:"user",content:JSON.stringify({site:siteFacts(report.site,report.productDescription),audits:failed})}]});
     result=JSON.parse(r.choices[0].message.content||"{}");
     const valid=result.linkedin?.length<=3000&&result.xThread?.length>=3&&result.xThread?.length<=6&&result.xThread.every((x:string)=>x.length<=280)&&result.tagline?.length<=60&&result.description?.length<=260&&result.hooks?.length===5;
     result.productHuntFirstComment = validateFirstComment(result.productHuntFirstComment);
@@ -167,8 +161,7 @@ export async function writePlatformFixes(report: Report, platform: EditorPlatfor
   });
   if (!issues.length) return [];
 
-  const response = await client().chat.completions.create({
-    model: model(),
+  const response = await completeWithOpenAI({
     response_format: {
       type: "json_schema",
       json_schema: {
