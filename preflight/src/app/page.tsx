@@ -1,28 +1,68 @@
-"use client";
-import {useState} from "react";
-export default function Home(){
- const [url,setUrl]=useState("");const [tone,setTone]=useState("Friendly");const [error,setError]=useState("");const [busy,setBusy]=useState(false);const [step,setStep]=useState(0);
- async function submit(e:React.FormEvent){e.preventDefault();setError("");setBusy(true);setStep(0);
-  const stages=[5000,9000,5000];let timers=stages.map((t,i)=>setTimeout(()=>setStep(i+1),t));
-  try{const r=await fetch("/api/scan",{method:"POST",headers:{"content-type":"application/json"},body:JSON.stringify({url,tone})});const j=await r.json();if(!r.ok)throw new Error(j.error||"Scan failed");window.location.href=`/report/${j.id}`;}
-  catch(e:any){setError(e.message||"Something went wrong.");setBusy(false);timers.forEach(clearTimeout);}
- }
- return <main className="mx-auto max-w-6xl px-6 py-10 md:py-16">
-  <nav className="flex items-center justify-between"><a href="/" className="text-xl font-black tracking-tight">✳ PREFLIGHT</a><span className="text-xs text-slate-400">LAUNCH DAY PARIS · TEST MODE</span></nav>
-  <section className="grid gap-12 py-20 md:grid-cols-[1.2fr_.8fr] md:items-center">
-   <div><p className="mb-5 text-sm font-bold uppercase tracking-[.25em] text-cyan-300">Your launch deserves a clean runway</p><h1 className="max-w-3xl text-5xl font-black leading-[1.04] tracking-tight md:text-7xl">Launch day? Check your site first.</h1><p className="mt-7 max-w-2xl text-lg leading-8 text-slate-300">Preflight scans your site for accessibility, SEO and social preview problems — then writes your LinkedIn post, X thread and Product Hunt blurb from what's actually on your page.</p></div>
-   <form onSubmit={submit} className="rounded-3xl border border-slate-700 bg-slate-900 p-6 shadow-2xl">
-    <label htmlFor="url" className="mb-2 block text-sm font-semibold">Your product URL</label><input id="url" type="url" required placeholder="https://yourproduct.com" value={url} onChange={e=>setUrl(e.target.value)} className="w-full rounded-xl border border-slate-600 bg-slate-950 px-4 py-4 text-white placeholder:text-slate-500"/>
-    <label htmlFor="tone" className="mb-2 mt-5 block text-sm font-semibold">Writing tone</label><select id="tone" value={tone} onChange={e=>setTone(e.target.value)} className="w-full rounded-xl border border-slate-600 bg-slate-950 px-4 py-3"><option>Professional</option><option>Friendly</option><option>Bold</option></select>
-    <button disabled={busy} className="mt-5 w-full rounded-xl bg-cyan-300 px-5 py-4 font-extrabold text-slate-950 hover:bg-cyan-200 disabled:opacity-60">{busy?"Scanning…":"Run preflight →"}</button>
-    {busy&&<ol aria-live="polite" className="mt-5 space-y-2 text-sm text-cyan-100">{["Checking accessibility…","Reading your site…","Writing your launch post…"].map((x,i)=><li className={step>=i?"opacity-100":"opacity-40"} key={x}>{step>i?"✓ ":"◌ "}{x}</li>)}</ol>}
-    {error&&<p role="alert" className="mt-4 text-sm text-rose-300">{error}</p>}
-    <p className="mt-4 text-xs leading-5 text-slate-400">Public websites only. Your URL is scanned; no account needed.</p>
-   </form>
-  </section>
-  <section className="border-t border-slate-800 py-12"><h2 className="text-2xl font-bold">How it works</h2><div className="mt-6 grid gap-5 md:grid-cols-3">{["Paste your URL","Get your launch readiness score","Fix what matters and launch with ready-made posts"].map((x,i)=><div className="rounded-2xl border border-slate-800 p-5" key={x}><span className="text-sm text-cyan-300">0{i+1}</span><p className="mt-3 font-semibold">{x}</p></div>)}</div></section>
-  <section className="border-t border-slate-800 py-12"><h2 className="text-2xl font-bold">Straightforward pricing</h2><div className="mt-6 grid gap-5 md:grid-cols-2"><div className="rounded-2xl border border-slate-700 p-6"><h3 className="text-xl font-bold">Free</h3><p className="mt-2 text-3xl font-black">€0</p><ul className="mt-5 list-disc space-y-2 pl-5 text-slate-300"><li>Launch readiness score</li><li>Top 5 accessibility issues</li><li>Social preview check</li><li>1 LinkedIn post</li></ul></div><div className="rounded-2xl border border-cyan-300 bg-slate-900 p-6"><h3 className="text-xl font-bold">Full kit — €9</h3><p className="mt-2 text-3xl font-black">€9 <span className="text-sm font-normal text-slate-400">one-time</span></p><ul className="mt-5 list-disc space-y-2 pl-5 text-slate-300"><li>Every issue with the code fix</li><li>X thread</li><li>Product Hunt tagline + description</li><li>5 alternative hooks</li><li>Launch image (1200×630)</li></ul></div></div></section>
-  <section className="border-t border-slate-800 py-10"><h2 className="text-xl font-bold">A launch is only as strong as its first impression.</h2><p className="mt-3 max-w-3xl leading-7 text-slate-300">Since June 2025, the European Accessibility Act requires many businesses selling online in the EU to make their sites accessible. And a broken link preview kills a launch post.</p></section>
-  <footer className="flex flex-col gap-2 border-t border-slate-800 py-8 text-xs text-slate-400 md:flex-row md:justify-between"><span>Test mode — no real money is charged.</span><span>Built with Codex · Payments by Mollie</span></footer>
- </main>
+﻿import { ScanForm } from "./scan-form";
+import styles from "./landing.module.css";
+
+const features = [
+  ["Accessibility", "Find barriers that make your site harder to use."],
+  ["SEO & link previews", "Check how your page appears in search and when shared."],
+  ["Launch copy", "Turn your page into a LinkedIn post, X thread, and Product Hunt listing."],
+];
+
+export default function Home() {
+  return (
+    <main className={styles.landing}>
+      <header className={styles.header}>
+        <a className={styles.brand} href="/"><span aria-hidden="true">↗</span> Preflight</a>
+        <nav aria-label="Main navigation">
+          <a href="#checks">What we check</a>
+          <a href="#pricing">Pricing</a>
+          <a className={styles.outline} href="#scan">Run a scan ↗</a>
+        </nav>
+      </header>
+
+      <section className={styles.hero}>
+        <div>
+          <p className={styles.eyebrow}>Website launch audit</p>
+          <h1>Give your launch a <em>clean runway.</em></h1>
+          <p className={styles.intro}>Check your website for accessibility, SEO, and social preview issues. Then get launch copy based on what’s actually on your page.</p>
+          <a className={styles.primary} href="#scan">Check my website <span aria-hidden="true">↗</span></a>
+          <p className={styles.note}>Free to start · No account needed</p>
+        </div>
+        <div className={styles.preview}>
+          <div className={styles.previewHeader}><span>Launch readiness</span><span>Example report</span></div>
+          <div className={styles.score}><strong>86</strong><span>/ 100</span></div>
+          <div className={styles.meter} aria-hidden="true"><span /></div>
+          <ul>
+            <li><span>Accessibility</span><span>Needs attention</span></li>
+            <li><span>Search optimization</span><span>Checked</span></li>
+            <li><span>Social link preview</span><span>Checked</span></li>
+            <li><span>LinkedIn draft</span><span>Ready</span></li>
+          </ul>
+        </div>
+      </section>
+
+      <section id="checks" className={styles.section}>
+        <h2>See what’s ready for launch</h2>
+        <div className={styles.features}>
+          {features.map(([title, description]) => (
+            <article key={title}><h3>{title}</h3><p>{description}</p></article>
+          ))}
+        </div>
+      </section>
+
+      <section id="scan" className={styles.scan}>
+        <div><h2>Run your preflight</h2><p>Enter a public website URL and choose a tone for your launch copy.</p></div>
+        <ScanForm />
+      </section>
+
+      <section id="pricing" className={styles.section}>
+        <h2>Pricing</h2>
+        <div className={styles.plans}>
+          <article><h3>Free scan</h3><strong>€0</strong><p>Launch readiness score, top five accessibility issues, social preview check, and one LinkedIn post.</p></article>
+          <article><h3>Full launch kit</h3><strong>€9</strong> <span>one-time</span><p>All issues with code fixes, an X thread, Product Hunt copy, five alternative hooks, and a launch image.</p></article>
+        </div>
+      </section>
+
+      <footer className={styles.footer}><span>Preflight</span><span>Test mode · No real payments</span></footer>
+    </main>
+  );
 }
