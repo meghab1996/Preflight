@@ -24,7 +24,7 @@ export type Report = {
   scannedAt?: string;
   previousScannedAt?: string;
   previousScores?: Omit<Report["scores"], "bestPractices">;
-  audits: AuditItem[]; psiAvailable: boolean; psiMessage?: string; linkedin: string;
+  audits: AuditItem[]; psiAvailable: boolean; psiMessage?: string; linkedin: string; linkedinSample?: boolean;
   productDescription?: string; paymentId?: string; paid: boolean; paymentStatus?: string;
   kit?: Partial<VisualCopy> & { linkedin: string; xThread: string[]; tagline: string; description: string; productHuntFirstComment?: string; hooks: string[]; fixes: { id: string; problem: string; affects: string; snippet: string; fix: string; why?: string }[] };
 };

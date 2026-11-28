@@ -1,10 +1,23 @@
 ﻿import { platformNames, type EditorPlatform, type PlatformFix } from "./platforms";
 import { completeWithOpenAI, hasOpenAI } from "./openai-failover";
-import { hasVisualCopy } from "./visuals";
+import { getSiteName, hasVisualCopy } from "./visuals";
 import type { Report, Tone, SiteData } from "./types";
 const siteFacts=(s:SiteData,description?:string)=>JSON.stringify({url:s.url,title:s.title,description:s.description,ogTitle:s.ogTitle,ogDescription:s.ogDescription,h1:s.h1,h2s:s.h2s,visibleText:s.text,founderDescription:description||""});
-export async function writeFree(s:SiteData,tone:Tone,description?:string) {
-  if (!hasOpenAI()) return "Add OPENAI_API_KEY to generate a launch post. Your site scan is saved.";
+export async function writeFreeDraft(site: SiteData, tone: Tone, description?: string) {
+  try {
+    const linkedin = (await writeFree(site, tone, description)).trim();
+    if (linkedin) return { linkedin, linkedinSample: false };
+  } catch {
+    // The report can still offer a draft based on the site's supplied details.
+  }
+  const name = getSiteName(site);
+  const summary = description || site.description || site.ogDescription;
+  const sections = [`Take a look at ${name}.`, summary, `Learn more at ${site.url}`, "What do you think?"];
+  return { linkedin: sections.filter(Boolean).join("\n\n"), linkedinSample: true };
+}
+
+async function writeFree(s:SiteData,tone:Tone,description?:string) {
+  if (!hasOpenAI()) throw new Error("AI generation is temporarily unavailable.");
   const r=await completeWithOpenAI({temperature:0.6,response_format:{type:"json_schema",json_schema:{name:"free_post",strict:true,schema:{type:"object",properties:{linkedin:{type:"string"}},required:["linkedin"],additionalProperties:false}}},messages:[
     {role:"system",content:`Write one natural LinkedIn launch post. Detect and use the language of the supplied site content; default to English. Tone: ${tone}. Use only supplied facts. Never invent features, metrics, customers or testimonials. No hype words. Maximum 2 emojis.`},
     {role:"user",content:siteFacts(s,description)}
