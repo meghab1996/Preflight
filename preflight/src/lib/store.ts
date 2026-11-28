@@ -4,7 +4,7 @@ const globalStore = globalThis as typeof globalThis & {
   preflightPlatformFixJobs?: Set<string>;
   preflightStats?: { days: Map<string, { count: number; expiresAt: number }>; scansTotal: number; unlocksTotal: number; waitlist: Map<string, { url: string; createdAt: string }> };
   preflightReports?: Map<string, Report>;
-  preflightRescans?: Map<string, { active: boolean; until: number }>;
+  preflightReportChecks?: Map<string, { active: boolean; until: number }>;
 };
 const memory = (globalStore.preflightReports ??= new Map<string, Report>());
 const redis = process.env.UPSTASH_REDIS_REST_URL && process.env.UPSTASH_REDIS_REST_TOKEN
@@ -60,19 +60,28 @@ export async function patchReport(id: string, patch: ReportPatch, guard: ReportG
   }
 }
 
-const rescanState = (globalStore.preflightRescans ??= new Map<string, { active: boolean; until: number }>());
+const checkState = (globalStore.preflightReportChecks ??= new Map<string, { active: boolean; until: number }>());
 
-export async function acquireRescan(id: string): Promise<(() => Promise<void>) | null> {
+export function acquireRescan(id: string) {
+  return acquireReportCheck("rescan", id, 30, 125);
+}
+
+export function acquireHealthCheck(id: string) {
+  return acquireReportCheck("health", id, 20, 65);
+}
+
+async function acquireReportCheck(kind: string, id: string, cooldown: number, lockTtl: number): Promise<(() => Promise<void>) | null> {
+  const key = `${kind}:${id}`;
   if (redis) {
     const store = redis;
-    const keys = [`rescan:active:${id}`, `rescan:cooldown:${id}`];
+    const keys = [`${kind}:active:${id}`, `${kind}:cooldown:${id}`];
     const token = crypto.randomUUID();
     const acquired = await store.eval(`
       if redis.call("EXISTS", KEYS[1], KEYS[2]) > 0 then return 0 end
-      redis.call("SET", KEYS[1], ARGV[1], "EX", 125)
-      redis.call("SET", KEYS[2], "1", "EX", 30)
+      redis.call("SET", KEYS[1], ARGV[1], "EX", ARGV[2])
+      redis.call("SET", KEYS[2], "1", "EX", ARGV[3])
       return 1
-    `, keys, [token]);
+    `, keys, [token, lockTtl, cooldown]);
     if (!acquired) return null;
     return async () => {
       await store.eval(`
@@ -82,14 +91,14 @@ export async function acquireRescan(id: string): Promise<(() => Promise<void>) |
     };
   }
 
-  const prior = rescanState.get(id);
+  const prior = checkState.get(key);
   if (prior && (prior.active || prior.until > Date.now())) return null;
-  const state = { active: true, until: Date.now() + 30_000 };
-  rescanState.set(id, state);
+  const state = { active: true, until: Date.now() + cooldown * 1000 };
+  checkState.set(key, state);
   return async () => {
     state.active = false;
     setTimeout(() => {
-      if (rescanState.get(id) === state) rescanState.delete(id);
+      if (checkState.get(key) === state) checkState.delete(key);
     }, Math.max(0, state.until - Date.now())).unref();
   };
 }

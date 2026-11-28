@@ -1,4 +1,5 @@
-﻿import type { Platform, PlatformFixes } from "./platforms";
+﻿import type { SiteHealth } from "./health-types";
+import type { Platform, PlatformFixes } from "./platforms";
 import type { VisualCopy } from "./visuals";
 
 export type Tone = "Professional" | "Friendly" | "Bold";
@@ -12,6 +13,7 @@ export type Report = {
   id: string; createdAt: string; tone: Tone; site: SiteData; language: string;
   scores: { accessibility: number | null; seo: number | null; performance: number | null; bestPractices: number | null; social: number; overall: number | null };
   revision?: string;
+  health?: SiteHealth;
   detectedPlatform?: Platform;
   platformFixes?: PlatformFixes;
   screenshot?: string | null;

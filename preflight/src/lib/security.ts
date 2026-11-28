@@ -1,4 +1,4 @@
-import dns from "node:dns/promises";
+﻿import dns from "node:dns/promises";
 import net from "node:net";
 function blocked(ip: string) {
   if (net.isIPv4(ip)) {
@@ -12,18 +12,24 @@ function blocked(ip: string) {
   }
   return true;
 }
-export async function safeUrl(input: unknown): Promise<string> {
+export async function resolvePublicUrl(input: unknown) {
   if (typeof input !== "string" || input.length > 2048) throw new Error("Enter a valid website URL.");
   let u: URL;
   try { u = new URL(input.includes("://") ? input : `https://${input}`); } catch { throw new Error("Enter a valid website URL."); }
   if (!["http:","https:"].includes(u.protocol) || u.username || u.password) throw new Error("Only public HTTP or HTTPS URLs are allowed.");
   const host=u.hostname.toLowerCase().replace(/^\[|\]$/g,"");
   if (host==="localhost" || host.endsWith(".localhost") || host.endsWith(".local")) throw new Error("That host is not publicly accessible.");
-  if (net.isIP(host)) { if (blocked(host)) throw new Error("Private network addresses are not allowed."); }
-  else {
-    const records=await dns.lookup(host,{all:true,verbatim:true}).catch(()=>[]);
-    if (!records.length || records.some(r=>blocked(r.address))) throw new Error("That host is not publicly accessible.");
+  const literalFamily = net.isIP(host);
+  const records = literalFamily
+    ? [{ address: host, family: literalFamily }]
+    : await dns.lookup(host, { all: true, verbatim: true }).catch(() => []);
+  if (!records.length || records.some(record => blocked(record.address))) {
+    throw new Error("That host is not publicly accessible.");
   }
-  u.hash="";
-  return u.toString();
+  u.hash = "";
+  return { url: u, host, records };
+}
+
+export async function safeUrl(input: unknown): Promise<string> {
+  return (await resolvePublicUrl(input)).url.toString();
 }
