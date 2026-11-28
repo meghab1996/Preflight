@@ -12,6 +12,7 @@ import PlatformFixPanel from "./platform-fixes";
 import { platformNames } from "@/lib/platforms";
 import RescanButton from "./rescan";
 import SiteHealthSection from "./site-health";
+import VisualInspectionSection from "./visual-inspection";
 import { PostShareActions, XShareLink } from "./share";
 import LaunchVisuals from "./launch-visuals";
 import { ensureVisualCopy } from "@/lib/paid-visuals";
@@ -86,6 +87,7 @@ export default async function ReportPage({params}:ReportPageProps){
  </section>
  <section className="mt-8"><h2 className="text-2xl font-bold">Top 5 accessibility issues</h2>{audits.length===0?<p className="mt-4 text-slate-300">No failed accessibility audits were returned.</p>:<div className="mt-4 space-y-3">{audits.slice(0,5).map(a=><article key={a.id} className="rounded-xl border border-slate-700 p-4"><h3 className="font-bold">{a.title}</h3><p className="mt-2 text-sm text-slate-300">{a.description}</p><p className="mt-2 text-xs text-slate-400">{a.elements} affected element(s)</p></article>)}</div>}</section>
  <section className="mt-8"><h2 className="text-2xl font-bold">Social preview check</h2><div className="mt-4 max-w-xl overflow-hidden rounded-xl border border-slate-700 bg-white text-slate-900">{report.site.ogImage?<img src={report.site.ogImage} alt="Open Graph preview image" className="h-52 w-full object-cover"/>:<div className="flex h-36 items-center justify-center bg-slate-200 text-slate-600">Missing og:image</div>}<div className="p-4"><p className="text-xs uppercase text-slate-500">{new URL(report.site.url).hostname}</p><h3 className="mt-1 font-bold">{report.site.ogTitle||"Missing og:title"}</h3><p className="mt-1 text-sm text-slate-600">{report.site.ogDescription||"Missing og:description"}</p></div></div><ul className="mt-3 space-y-1 text-sm">{[["og:title",report.site.ogTitle],["og:description",report.site.ogDescription],["og:image",report.site.ogImage],["twitter:card",report.site.twitterCard]].map(([k,v])=><li key={String(k)}>{v?"✓":"✕"} {k} {v?"found":"missing"}</li>)}</ul></section>
+ <VisualInspectionSection report={report}/>
  <SiteHealthSection id={id} initialHealth={report.health} paid={report.paid}/>
  {report.site.text.length<200&&<ProductDescription id={id}/>}
  <section className="mt-8 rounded-2xl border border-slate-700 p-5"><div className="flex items-center justify-between gap-4"><h2 className="text-2xl font-bold">Your LinkedIn launch post</h2><CopyButton text={report.linkedin}/></div><div className="mt-3"><PostShareActions text={report.linkedin} productUrl={report.site.url}/></div><p className="mt-4 whitespace-pre-wrap leading-7 text-slate-200">{report.linkedin}</p></section>

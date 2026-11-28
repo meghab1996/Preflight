@@ -1,4 +1,5 @@
-﻿import type { SiteHealth } from "./health-types";
+﻿import type { VisualInspection } from "./inspection-types";
+import type { SiteHealth } from "./health-types";
 import type { Platform, PlatformFixes } from "./platforms";
 import type { VisualCopy } from "./visuals";
 
@@ -17,6 +18,7 @@ export type Report = {
   detectedPlatform?: Platform;
   platformFixes?: PlatformFixes;
   screenshot?: string | null;
+  visualInspection?: VisualInspection;
   scannedAt?: string;
   previousScannedAt?: string;
   previousScores?: Omit<Report["scores"], "bestPractices">;
