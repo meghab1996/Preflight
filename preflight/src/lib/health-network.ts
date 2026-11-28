@@ -52,7 +52,7 @@ export async function withinHealthTimeout<T>(ms: number, work: (signal: AbortSig
 const redirects = new Set([301, 302, 303, 307, 308]);
 type HealthResponse = { url: string; status: number; headers: http.IncomingHttpHeaders; body?: string };
 
-export async function readPublicHealthUrl(initial: URL, signal: AbortSignal, readBody = false, options?: { accept?: string; userAgent?: string; maxBytes?: number; beforeRequest?: (url: URL, signal: AbortSignal) => Promise<void> }): Promise<HealthResponse> {
+export async function readPublicHealthUrl(initial: URL, signal: AbortSignal, readBody = false, options?: { accept?: string; userAgent?: string; maxBytes?: number; truncateBody?: boolean; beforeRequest?: (url: URL, signal: AbortSignal) => Promise<void> }): Promise<HealthResponse> {
   let current = initial;
   for (let hop = 0; hop <= 10; hop++) {
     const { url, address, servername } = await publicHealthTarget(current, signal);
@@ -82,7 +82,16 @@ export async function readPublicHealthUrl(initial: URL, signal: AbortSignal, rea
         let size = 0;
         res.on("data", (chunk: Buffer) => {
           size += chunk.length;
-          if (size > (options?.maxBytes ?? 1024 * 1024)) res.destroy(new Error("Response is too large."));
+          const limit = options?.maxBytes ?? 1024 * 1024;
+          if (size > limit) {
+            if (options?.truncateBody) {
+              chunks.push(chunk.subarray(0, chunk.length - (size - limit)));
+              resolve({ ...result, body: Buffer.concat(chunks).toString("utf8") });
+              res.destroy();
+            } else {
+              res.destroy(new Error("Response is too large."));
+            }
+          }
           else chunks.push(chunk);
         });
         res.on("end", () => resolve({ ...result, body: Buffer.concat(chunks).toString("utf8") }));
