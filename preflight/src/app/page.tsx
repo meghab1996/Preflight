@@ -1,4 +1,6 @@
-﻿import { ScanForm } from "./scan-form";
+﻿import { getStats } from "@/lib/store";
+import { WaitlistForm } from "./waitlist-form";
+import { ScanForm } from "./scan-form";
 import styles from "./landing.module.css";
 
 const features = [
@@ -7,7 +9,10 @@ const features = [
   ["Launch copy", "Turn your page into a LinkedIn post, X thread, and Product Hunt listing."],
 ];
 
-export default function Home() {
+export const dynamic = "force-dynamic";
+
+export default async function Home() {
+  const { scansToday, scansTotal, waitlistCount } = await getStats();
   return (
     <main className={styles.landing}>
       <header className={styles.header}>
@@ -25,6 +30,9 @@ export default function Home() {
           <h1>Give your launch a <em>clean runway.</em></h1>
           <p className={styles.intro}>Check your website for accessibility, SEO, and social preview issues. Then get launch copy based on what’s actually on your page.</p>
           <a className={styles.primary} href="#scan">Check my website <span aria-hidden="true">↗</span></a>
+          <p className={styles.note}>
+            {scansTotal === 0 ? "Be one of the first to check your site" : `${scansToday} sites checked today · ${scansTotal} total`}
+          </p>
           <p className={styles.note}>Free to start · No account needed</p>
         </div>
         <div className={styles.preview}>
@@ -60,6 +68,14 @@ export default function Home() {
           <article><h3>Free scan</h3><strong>€0</strong><p>Launch readiness score, top five accessibility issues, social preview check, and one LinkedIn post.</p></article>
           <article><h3>Full launch kit</h3><strong>€9</strong> <span>one-time</span><p>All issues with code fixes, an X thread, Product Hunt copy, five alternative hooks, and a launch image.</p></article>
         </div>
+      </section>
+
+      <section id="waitlist" className={styles.scan} aria-labelledby="waitlist-heading">
+        <div>
+          <h2 id="waitlist-heading">Weekly monitoring — coming soon</h2>
+          <p>We'll re-check your site every week and email you if something breaks.</p>
+        </div>
+        <WaitlistForm initialCount={waitlistCount} />
       </section>
 
       <footer className={styles.footer}><span>Preflight</span><span>Test mode · No real payments</span></footer>
