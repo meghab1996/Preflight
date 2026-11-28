@@ -2,6 +2,7 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import type { Candidate, CompetitiveRun, Dashboard } from "@/lib/competitive-types";
+import { competitiveUrl } from "@/lib/competitive-url";
 import ComparisonDashboard from "./dashboard";
 
 type Run = Omit<CompetitiveRun, "result"> & { result?: Dashboard };
@@ -87,14 +88,13 @@ export default function CompetitiveWorkspace({ initialReportId, initialRunId }: 
     event.preventDefault();
     setError("");
     try {
-      const url = new URL(replacement);
-      if (!["http:", "https:"].includes(url.protocol) || url.username || url.password || url.port) throw Error();
+      const url = competitiveUrl(replacement);
       const existing = competitors.find(item => new URL(item.url).hostname.replace(/^www\./, "") === url.hostname.replace(/^www\./, ""));
       if (existing) { setError("That website is already in the list."); return; }
       if (competitors.length >= 8 || chosen.length >= 5) { setError("Remove a competitor before adding another."); return; }
       setCompetitors(items => [...items, { url: url.href, name: url.hostname, description: "", relevance: "", similarity: "", approved: true }]);
       setReplacement("");
-    } catch { setError("Enter a public website URL beginning with https:// or http://."); }
+    } catch { setError("Enter a valid public website URL."); }
   }
 
   return (
@@ -109,7 +109,7 @@ export default function CompetitiveWorkspace({ initialReportId, initialRunId }: 
           <div className="flex flex-wrap items-end gap-3">
             {mode === "url" ? (
               <label className="min-w-[15rem] flex-1 text-sm font-semibold">Your website URL
-                <input type="url" className={`${field} mt-1`} value={url} onChange={event => setUrl(event.target.value)} placeholder="https://example.com" required/>
+                <input type="text" inputMode="url" autoCapitalize="none" spellCheck={false} className={`${field} mt-1`} value={url} onChange={event => setUrl(event.target.value)} placeholder="example.com" required/>
               </label>
             ) : (
               <label className="min-w-[15rem] flex-1 text-sm font-semibold">Report link or ID
@@ -161,7 +161,7 @@ export default function CompetitiveWorkspace({ initialReportId, initialRunId }: 
             </ul>
             <form className="mt-4 flex flex-wrap items-end gap-2" onSubmit={addCompetitor}>
               <label className="min-w-[15rem] flex-1 text-sm font-semibold">Add a competitor URL
-                <input type="url" required className={`${field} mt-1`} placeholder="https://competitor.com" value={replacement} onChange={event => setReplacement(event.target.value)} disabled={Boolean(busy)}/>
+                <input type="text" inputMode="url" autoCapitalize="none" spellCheck={false} required className={`${field} mt-1`} placeholder="competitor.com" value={replacement} onChange={event => setReplacement(event.target.value)} disabled={Boolean(busy)}/>
               </label>
               <button className={secondary} type="submit" disabled={Boolean(busy)}>Add competitor</button>
             </form>

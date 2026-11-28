@@ -1,5 +1,6 @@
-﻿import { createOpenAIClient, openAIModel } from "./ai";
-import { competitiveUrl, readCompetitivePage, websiteDomain } from "./competitive-evidence";
+﻿import { competitiveUrl } from "./competitive-url";
+import { createOpenAIClient, openAIModel } from "./ai";
+import { readCompetitivePage, websiteDomain } from "./competitive-evidence";
 import type { Assessment, Candidate, Interpretation, MarketProfile, SiteEvidence } from "./competitive-types";
 
 const text = { type: "string" };

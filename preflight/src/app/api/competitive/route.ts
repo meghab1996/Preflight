@@ -1,6 +1,7 @@
-﻿import { nanoid } from "nanoid";
+﻿import { competitiveUrl } from "@/lib/competitive-url";
+import { nanoid } from "nanoid";
 import { discoverCompetitors, interpretCompetition } from "@/lib/competitive-ai";
-import { competitiveEvidence, competitiveUrl, readCompetitivePage, websiteDomain } from "@/lib/competitive-evidence";
+import { competitiveEvidence, readCompetitivePage, websiteDomain } from "@/lib/competitive-evidence";
 import { competitiveKey, competitiveRateLimit, lockCompetitive, readCompetitive, writeCompetitive } from "@/lib/competitive-store";
 import { getReport, redis } from "@/lib/store";
 import type { CompetitiveRun, Dashboard, SiteEvidence } from "@/lib/competitive-types";

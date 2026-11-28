@@ -19,7 +19,7 @@ export function ScanForm() {
       const response = await fetch("/api/scan", {
         method: "POST",
         headers: { "content-type": "application/json" },
-        body: JSON.stringify({ url: fields.get("url"), tone: fields.get("tone") }),
+        body: JSON.stringify({ url: String(fields.get("url") ?? "").trim(), tone: fields.get("tone") }),
       });
       const result = await response.json();
       if (!response.ok) throw new Error(result.error || "Scan failed");
@@ -33,7 +33,7 @@ export function ScanForm() {
   return (
     <form onSubmit={submit} className={styles.form}>
       <label htmlFor="url">Your product URL</label>
-      <input id="url" name="url" type="url" required placeholder="https://yourproduct.com" />
+      <input id="url" name="url" type="text" inputMode="url" autoCapitalize="none" spellCheck={false} required placeholder="yourproduct.com" />
       <label htmlFor="tone">Writing tone</label>
       <select id="tone" name="tone" defaultValue="Friendly">
         <option>Professional</option>
