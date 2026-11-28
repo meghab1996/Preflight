@@ -4,3 +4,28 @@
 body{margin:0;background:#0b1020;color:#f8fafc;font-family:Arial,Helvetica,sans-serif}
 a,button,input,select,textarea{font:inherit}
 :focus-visible{outline:3px solid #fbbf24;outline-offset:3px}
+
+:root {
+  --preflight-charcoal: #151d23;
+  --preflight-navy: #19252e;
+  --preflight-steel: #344b68;
+  --preflight-gradient: linear-gradient(115deg, var(--preflight-charcoal) 32%, var(--preflight-navy) 57%, var(--preflight-steel));
+}
+
+.app-screen {
+  --color-slate-100: #f2f5f8;
+  --color-slate-200: #e4ebf2;
+  --color-slate-300: #d1dce7;
+  --color-slate-400: #bbcbd9;
+  --color-slate-500: #a7b8c7;
+  --color-slate-600: #71869a;
+  --color-slate-700: #485e72;
+  --color-slate-800: #2b4154;
+  --color-slate-900: #20313f;
+  --color-slate-950: #111a21;
+  --color-cyan-300: #bcd9f3;
+  color-scheme: dark;
+  min-height: 100vh;
+  background: var(--preflight-gradient);
+  color: #f2f5f8;
+}

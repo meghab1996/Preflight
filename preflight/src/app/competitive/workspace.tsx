@@ -7,9 +7,9 @@ import ComparisonDashboard from "./dashboard";
 
 type Run = Omit<CompetitiveRun, "result"> & { result?: Dashboard };
 type Competitor = Omit<Candidate, "source"> & { source?: string; approved: boolean };
-const field = "block w-full rounded-xl border border-stone-300 bg-white px-3 py-2.5 text-slate-900";
-const primary = "rounded-xl bg-violet-700 px-4 py-2.5 text-sm font-bold text-white hover:bg-violet-800 disabled:opacity-60";
-const secondary = "rounded-xl border border-stone-300 bg-white px-3 py-2 text-sm font-semibold hover:border-violet-500";
+const field = "block w-full rounded-xl border border-slate-600 bg-slate-900 px-3 py-2.5 text-slate-100";
+const primary = "rounded-xl bg-cyan-300 px-4 py-2.5 text-sm font-bold text-slate-950 hover:bg-slate-200 disabled:opacity-60";
+const secondary = "rounded-xl border border-slate-600 bg-slate-900 px-3 py-2 text-sm font-semibold hover:border-cyan-300";
 
 function competitorsFor(run: Run): Competitor[] {
   return run.candidates.map(candidate => ({ ...candidate, approved: run.result ? run.result.urls.includes(candidate.url) : true }))
@@ -99,7 +99,7 @@ export default function CompetitiveWorkspace({ initialReportId, initialRunId }: 
 
   return (
     <div className="mt-8 space-y-7">
-      <form onSubmit={discover} className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+      <form onSubmit={discover} className="rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-sm sm:p-6">
         <fieldset disabled={Boolean(busy)} className="space-y-4">
           <legend className="text-lg font-bold">Choose a website</legend>
           <div className="flex flex-wrap gap-4 text-sm font-semibold">
@@ -120,29 +120,29 @@ export default function CompetitiveWorkspace({ initialReportId, initialRunId }: 
           </div>
         </fieldset>
       </form>
-      <p role="status" className="text-sm font-semibold text-violet-800">{busy}</p>
+      <p role="status" className="text-sm font-semibold text-cyan-300">{busy}</p>
       {error && <p role="alert" className="rounded-xl border border-rose-200 bg-rose-50 p-4 text-sm text-rose-900">{error}</p>}
       {run && (
         <>
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-sm sm:p-6">
             <h2 className="text-xl font-bold">Market profile</h2>
-            <p className="mt-1 text-sm text-slate-600">{run.url}</p>
+            <p className="mt-1 text-sm text-slate-300">{run.url}</p>
             <dl className="mt-4 grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
               {([
                 ["Category", "category"], ["Product", "product"], ["Audience", "audience"],
                 ["Value proposition", "value"], ["Business model", "businessModel"], ["Geography", "geography"],
               ] as const).map(([label, key]) => (
-                <div key={key}><dt className="text-sm font-semibold text-violet-900">{label}</dt><dd className="mt-1 text-sm text-slate-700">{run.profile[key]}</dd></div>
+                <div key={key}><dt className="text-sm font-semibold text-cyan-300">{label}</dt><dd className="mt-1 text-sm text-slate-200">{run.profile[key]}</dd></div>
               ))}
             </dl>
           </section>
-          <section className="rounded-2xl border border-stone-200 bg-white p-5 shadow-sm sm:p-6">
+          <section className="rounded-2xl border border-slate-700 bg-slate-900 p-5 shadow-sm sm:p-6">
             <h2 className="text-xl font-bold">Review competitors</h2>
-            <p className="mt-1 text-sm text-slate-600">{chosen.length} approved · Choose up to five sites before starting the analysis.</p>
-            {run.candidates.length < 3 && <p className="mt-2 text-sm text-slate-600">Search verified fewer than three candidates. You can add competitors you know.</p>}
+            <p className="mt-1 text-sm text-slate-300">{chosen.length} approved · Choose up to five sites before starting the analysis.</p>
+            {run.candidates.length < 3 && <p className="mt-2 text-sm text-slate-300">Search verified fewer than three candidates. You can add competitors you know.</p>}
             <ul className="mt-4 grid gap-3 sm:grid-cols-2">
               {competitors.map(item => (
-                <li key={item.url} className="rounded-xl border border-stone-200 bg-stone-50 p-4">
+                <li key={item.url} className="rounded-xl border border-slate-700 bg-slate-950 p-4">
                   <div className="flex items-start justify-between gap-2">
                     <label className="flex items-center gap-2 font-semibold">
                       <input type="checkbox" checked={item.approved} disabled={Boolean(busy) || (!item.approved && chosen.length >= 5)}
@@ -150,12 +150,12 @@ export default function CompetitiveWorkspace({ initialReportId, initialRunId }: 
                       {item.name}
                     </label>
                     <button type="button" disabled={Boolean(busy)} onClick={() => setCompetitors(items => items.filter(candidate => candidate.url !== item.url))}
-                      className="text-xs font-semibold text-violet-800 underline" aria-label={`Remove ${item.name}`}>Remove</button>
+                      className="text-xs font-semibold text-cyan-300 underline" aria-label={`Remove ${item.name}`}>Remove</button>
                   </div>
-                  <a className="block break-all text-xs text-violet-800 underline" href={item.url} target="_blank" rel="noopener noreferrer">{item.url}</a>
-                  {item.description && <p className="mt-2 text-sm text-slate-700">{item.description}</p>}
-                  {item.relevance && <p className="mt-1 text-sm text-slate-700">{item.relevance} {item.similarity}</p>}
-                  {item.source && <a className="mt-2 inline-block text-sm font-semibold text-violet-800 underline" href={item.source} target="_blank" rel="noopener noreferrer">Source for {item.name}</a>}
+                  <a className="block break-all text-xs text-cyan-300 underline" href={item.url} target="_blank" rel="noopener noreferrer">{item.url}</a>
+                  {item.description && <p className="mt-2 text-sm text-slate-200">{item.description}</p>}
+                  {item.relevance && <p className="mt-1 text-sm text-slate-200">{item.relevance} {item.similarity}</p>}
+                  {item.source && <a className="mt-2 inline-block text-sm font-semibold text-cyan-300 underline" href={item.source} target="_blank" rel="noopener noreferrer">Source for {item.name}</a>}
                 </li>
               ))}
             </ul>
